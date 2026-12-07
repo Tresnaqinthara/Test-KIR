@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Peminatan Ekstrakurikuler</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; max-width: 700px; width: 100%; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: #1e293b; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #64748b; margin-bottom: 25px; font-size: 14px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; color: #334155; }
+        input[type="text"], select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+        
+        #quiz-header-bar { display: none; justify-content: space-between; align-items: center; background: #e2e8f0; padding: 10px 15px; border-radius: 6px; margin-bottom: 20px; font-weight: bold; color: #334155; }
+        .timer-box { color: #dc2626; font-size: 18px; }
+
+        .question { background: #f8fafc; padding: 18px; border-radius: 8px; margin-bottom: 18px; border-left: 4px solid #2563eb; }
+        .options label { font-weight: normal; display: flex; align-items: center; padding: 8px; cursor: pointer; border-radius: 4px; }
+        .options label:hover { background: #e2e8f0; }
+        .options input { margin-right: 12px; transform: scale(1.1); }
+        
+        button { width: 100%; padding: 14px; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+        
+        #access-section { display: block; }
+        #quiz-section, #result-box { display: none; }
+        #result-box { text-align: center; padding: 25px; background: #dcfce7; border-radius: 8px; color: #166534; }
+    </style>
+</head>
+<body>
+    
+
+
+<div class="container">
+    <h1>Tes Peminatan Ekstrakurikuler</h1>
+    <p class="subtitle">Pilih bidang ekskul yang paling sesuai dengan potensi Anda</p>
+
+    <div id="access-section">
+        <div class="form-group">
+            <label for="kodeAkses">Kode Akses Ujian:</label>
+            <input type="text" id="kodeAkses" placeholder="Masukkan kode akses dari pengawas...">
+        </div>
+        <div class="form-group">
+            <label for="nama">Nama Lengkap:</label>
+            <input type="text" id="nama" placeholder="Masukkan nama lengkap Anda...">
+        </div>
+        <div class="form-group">
+            <label for="kelas">Kelas:</label>
+            <input type="text" id="kelas" placeholder="Contoh: X.1">
+        </div>
+        <button type="button" onclick="mulaiUjian()">Mulai Ujian</button>
+    </div>
+    
+    
+
+    <div id="quiz-section">
+        <div id="quiz-header-bar">
+            <span>Status: <span id="status-pengerjaan" style="color: #16a34a;">Aktif</span></span>
+            <div class="timer-box">⏱️ <span id="time-left">00:00</span></div>
+        </div>
+
+        <form id="quizForm">
+            <div id="quiz-container"></div>
+            <button type="submit" id="submitBtn">Kirim Jawaban</button>
+        </form>
+    </div>
+
+    <div id="result-box">
+        <h2>Ujian Selesai! 🎉</h2>
+        <p>Jawaban dan rekomendasi bidang Anda telah terekam.</p>
+        <h3 id="score-display" style="font-size: 20px; margin-top: 15px;"></h3>
+    </div>
+</div>
+
+<script>
+    // Setup akses
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwXkSnql3PNN4Z_Rlm5m_A5VAQHo-YmULngQMP0l2hO9Sv4T6Jr2asEi3tFSNa_UrFxkw/exec';
+    const KODE_RAHASIA = 'EKSKUL2026';
+    const WAKTU_UJIAN_MENIT = 15;
+
+    // BANK SOAL
+    const questions = [
+        {
+            q: "1. Anda lebih tertarik merakit robot atau membuat program aplikasi sederhana?",
+            category: "STEM",
+            options: ["Sangat Tertarik", "Biasa Saja", "Kurang Tertarik", "Tidak Tertarik"],
+            weights: [3, 2, 1, 0]
+        },
+        {
+            q: "2. Bagaimana ketertarikan Anda dalam melakukan eksperimen biologi/kimia di laboratorium?",
+            category: "Science",
+            options: ["Sangat Suka", "Netral", "Kurang Suka", "Tidak Suka"],
+            weights: [3, 2, 1, 0]
+        },
+        {
+            q: "3. Seberapa besar minat Anda menganalisis isu sosial, ekonomi, atau fenomena budaya masyarakat?",
+            category: "Social",
+            options: ["Sangat Berminat", "Cukup", "Sedikit", "Tidak Berminat"],
+            weights: [3, 2, 1, 0]
+        }
+    ];
+
+    let timerInterval;
+    let sisaWaktu = WAKTU_UJIAN_MENIT * 60;
+    let cheatTriggered = false;
+
+    // Fungsi Validasi & Mulai Ujian
+    function mulaiUjian() {
+        const inputKode = document.getElementById('kodeAkses').value.trim();
+        const nama = document.getElementById('nama').value.trim();
+        const kelas = document.getElementById('kelas').value.trim();
+
+        if (inputKode !== KODE_RAHASIA) {
+            alert('Kode akses salah! Silakan minta kode terbaru kepada pengawas.');
+            return;
+        }
+        if (!nama || !kelas) {
+            alert('Nama dan Kelas wajib diisi!');
+            return;
+        }
+
+        document.getElementById('access-section').style.display = 'none';
+        document.getElementById('quiz-section').style.display = 'block';
+        document.getElementById('quiz-header-bar').style.display = 'flex';
+
+        renderSoal();
+        mulaiTimer();
+        aktifkanPengamanKecurangan();
+    }
+
+    // Render Soal ke Layar
+    function renderSoal() {
+        const quizContainer = document.getElementById('quiz-container');
+        questions.forEach((item, index) => {
+            let optionsHTML = '';
+            item.options.forEach((opt, optIndex) => {
+                optionsHTML += `
+                    <label>
+                        <input type="radio" name="q${index}" value="${optIndex}" required>
+                        ${opt}
+                    </label>
+                `;
+            });
+            quizContainer.innerHTML += `
+                <div class="question">
+                    <p><strong>${item.q}</strong></p>
+                    <div class="options">${optionsHTML}</div>
+                </div>
+            `;
+        });
+    }
+
+    // Sistem Timer Mundur
+    function mulaiTimer() {
+        const display = document.getElementById('time-left');
+        timerInterval = setInterval(() => {
+            let minutes = Math.floor(sisaWaktu / 60);
+            let seconds = sisaWaktu % 60;
+            display.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            
+            if (sisaWaktu <= 0) {
+                clearInterval(timerInterval);
+                alert('Waktu ujian telah habis! Jawaban Anda dikirim otomatis.');
+                kirimDataKeSheet('Waktu Habis');
+            }
+            sisaWaktu--;
+        }, 1000);
+    }
+
+    // Mitigasi Kecurangan (Deteksi Pindah Tab / Minimalkan Layar)
+    function aktifkanPengamanKecurangan() {
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && !cheatTriggered) {
+                cheatTriggered = true;
+                alert('PERINGATAN: Anda terdeteksi keluar dari halaman ujian! Ujian diselesaikan secara otomatis.');
+                kirimDataKeSheet('Terdeteksi Curang (Pindah Tab)');
+            }
+        });
+    }
+
+    // Proses Kalkulasi Skor, Deteksi Peminatan Ganda/Tunggal dan distribusi ke spreedsheet
+    const form = document.getElementById('quizForm');
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        kirimDataKeSheet('Selesai Normal');
+    });
+
+    function kirimDataKeSheet(statusPengerjaan) {
+        clearInterval(timerInterval);
+        document.getElementById('submitBtn').disabled = true;
+
+        let skorTotal = 0;
+        let skorSTEM = 0, skorScience = 0, skorSocial = 0;
+        let detailJawaban = [];
+
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            if (selected) {
+                const optIdx = parseInt(selected.value);
+                const bobot = item.weights[optIdx];
+                skorTotal += bobot;
+                
+                if (item.category === 'STEM') skorSTEM += bobot;
+                if (item.category === 'Science') skorScience += bobot;
+                if (item.category === 'Social') skorSocial += bobot;
+
+                detailJawaban.push(`No.${index+1}(${item.category}):Opsi ${optIdx+1}`);
+            } else {
+                detailJawaban.push(`No.${index+1}:Tidak Dijawab`);
+            }
+        });
+
+        // Logika Penentuan Rekomendasi (Mendukung Tunggal atau Seri/Ganda)
+        let daftarSkor = [
+            { nama: "STEM", skor: skorSTEM },
+            { nama: "Science", skor: skorScience },
+            { nama: "Social (Sociology, Anthropology, Economics/Geography)", skor: skorSocial }
+        ];
+
+        daftarSkor.sort((a, b) => b.skor - a.skor);
+
+        let rekomendasi = "";
+        if (daftarSkor[0].skor === daftarSkor[1].skor && daftarSkor[0].skor === daftarSkor[2].skor) {
+            rekomendasi = "STEM, Science, & Social (Seimbang di Ketiga Bidang)";
+        } else if (daftarSkor[0].skor === daftarSkor[1].skor) {
+            rekomendasi = `${daftarSkor[0].nama} & ${daftarSkor[1].nama} (Potensi Ganda)`;
+        } else {
+            rekomendasi = daftarSkor[0].nama;
+        }
+
+        // Kirim Data ke Google Sheets
+        const formData = new FormData();
+        formData.append('Nama', document.getElementById('nama').value);
+        formData.append('Kelas', document.getElementById('kelas').value);
+        formData.append('Skor', skorTotal);
+        formData.append('Peminatan Utama', rekomendasi);
+        formData.append('Status Kecurangan', statusPengerjaan);
+        formData.append('Jawaban', detailJawaban.join(', '));
+
+        fetch(SCRIPT_URL, { method: 'POST', body: formData })
+            .then(response => {
+                document.getElementById('quiz-section').style.display = 'none';
+                document.getElementById('result-box').style.display = 'block';
+                document.getElementById('score-display').innerHTML = `Rekomendasi Bidang Peminatan Anda:<br><b style="color: #1e3a8a; font-size: 20px;">${rekomendasi}</b>`;
+            })
+            .catch(error => {
+                alert('Gagal mengirim data. Pastikan koneksi internet stabil.');
+            });
+    }
+</script>
+
+</body>
+</html>
