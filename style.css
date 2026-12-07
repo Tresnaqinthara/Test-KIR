@@ -1,0 +1,358 @@
+/* Palet Warna: Warm Alabaster, Deep Charcoal, & Muted Champagne Gold */
+:root {
+    --bg-canvas: #F5F3EF;         /* Warna kertas gading hangat, ramah mata */
+    --bg-surface: #FFFFFF;        /* Permukaan kartu utama */
+    --bg-item: #FAF9F6;           /* Permukaan kartu soal */
+    --primary-navy: #1A2433;      /* Biru gelap elegan untuk teks utama & tombol */
+    --primary-hover: #2C3B52;
+    --gold-accent: #B49463;       /* Aksen emas redup berkelas */
+    --gold-soft: #F7F3EB;         /* Latar lembut untuk opsi terpilih */
+    --sage-success: #3B5E4F;      /* Hijau tenang untuk status selesai */
+    --sage-bg: #EEF4F1;
+    --text-body: #262B33;         /* Abu arang gelap agar kontras tidak menyilaukan */
+    --text-muted: #646B75;
+    --border-hairline: #E4E0D8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body { 
+    font-family: 'Plus Jakarta Sans', sans-serif; 
+    background-color: var(--bg-canvas); 
+    color: var(--text-body);
+    margin: 0; 
+    padding: 32px 16px; 
+    display: flex; 
+    justify-content: center; 
+    align-items: flex-start;
+    min-height: 100vh;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container { 
+    background: var(--bg-surface); 
+    max-width: 720px; 
+    width: 100%; 
+    padding: 48px 44px; 
+    border-radius: 16px; 
+    box-shadow: 0 12px 40px rgba(26, 36, 51, 0.04); 
+    border: 1px solid var(--border-hairline);
+    border-top: 4px solid var(--gold-accent);
+}
+
+/* Header & Tipografi Editorial */
+.quiz-header {
+    text-align: center;
+    border-bottom: 1px solid var(--border-hairline);
+    padding-bottom: 28px;
+    margin-bottom: 32px;
+}
+
+.institution-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--gold-accent);
+    margin-bottom: 10px;
+}
+
+h1 { 
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--primary-navy); 
+    margin: 0 0 10px 0; 
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.subtitle { 
+    color: var(--text-muted); 
+    margin: 0 auto; 
+    font-size: 14.5px; 
+    max-width: 520px;
+}
+
+.info-banner {
+    background-color: var(--gold-soft);
+    color: var(--text-body);
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 28px;
+    border-left: 3px solid var(--gold-accent);
+}
+
+/* Formulir Identitas */
+.form-group { 
+    margin-bottom: 22px; 
+}
+
+label { 
+    display: block; 
+    font-weight: 600; 
+    margin-bottom: 8px; 
+    color: var(--primary-navy); 
+    font-size: 14px;
+}
+
+input[type="text"] { 
+    width: 100%; 
+    padding: 14px 16px; 
+    background-color: var(--bg-item);
+    border: 1px solid var(--border-hairline); 
+    border-radius: 10px; 
+    font-size: 15px; 
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text-body);
+    transition: all 0.2s ease;
+}
+
+input[type="text"]:focus {
+    background-color: #FFFFFF;
+    border-color: var(--gold-accent);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(180, 148, 99, 0.14);
+}
+
+/* Sticky Header Bar Saat Mengerjakan */
+#quiz-header-bar { 
+    display: none; 
+    position: sticky;
+    top: 12px;
+    z-index: 100;
+    justify-content: space-between; 
+    align-items: center; 
+    background: rgba(255, 255, 255, 0.95); 
+    backdrop-filter: blur(8px);
+    padding: 14px 22px; 
+    border-radius: 12px; 
+    margin-bottom: 28px; 
+    font-size: 14px;
+    font-weight: 600; 
+    color: var(--primary-navy); 
+    border: 1px solid var(--border-hairline);
+    box-shadow: 0 6px 20px rgba(26, 36, 51, 0.06);
+}
+
+.progress-info {
+    color: var(--text-muted);
+}
+
+.progress-info span {
+    color: var(--primary-navy);
+    font-weight: 700;
+}
+
+.timer-box { 
+    color: var(--primary-navy); 
+    background: var(--gold-soft);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(180, 148, 99, 0.3);
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-urgent {
+    background: #FEF2F2;
+    color: #991B1B;
+    border-color: #FECACA;
+}
+
+/* Kartu Soal Ergonomis */
+.question { 
+    background: var(--bg-item); 
+    padding: 26px 28px; 
+    border-radius: 14px; 
+    margin-bottom: 24px; 
+    border: 1px solid var(--border-hairline);
+}
+
+.question-number {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gold-accent);
+    margin-bottom: 8px;
+}
+
+.question-text {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: var(--primary-navy);
+    font-weight: 600;
+    font-size: 16.5px;
+    line-height: 1.6;
+}
+
+/* Kartu Opsi Pilihan Ganda */
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.option-card { 
+    font-weight: 500; 
+    display: flex; 
+    align-items: center; 
+    padding: 13px 16px; 
+    margin-bottom: 0;
+    cursor: pointer; 
+    background: #FFFFFF;
+    border-radius: 10px; 
+    border: 1px solid var(--border-hairline);
+    transition: all 0.18s ease;
+    user-select: none;
+}
+
+.option-card:hover { 
+    border-color: var(--gold-accent);
+    background-color: #FDFCFA;
+}
+
+.option-card.selected {
+    background-color: var(--gold-soft);
+    border-color: var(--gold-accent);
+    box-shadow: 0 2px 8px rgba(180, 148, 99, 0.12);
+}
+
+.option-card input[type="radio"] { 
+    display: none;
+}
+
+.option-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--bg-item);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 14px;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+}
+
+.option-card.selected .option-letter {
+    background-color: var(--primary-navy);
+    border-color: var(--primary-navy);
+    color: #FFFFFF;
+}
+
+.option-text {
+    font-size: 15px;
+    color: var(--text-body);
+}
+
+/* Tombol & Area Pengiriman */
+.submit-wrapper {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-hairline);
+    text-align: center;
+}
+
+.submit-note {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 0 0 16px 0;
+}
+
+.btn-primary { 
+    width: 100%; 
+    padding: 16px 24px; 
+    background-color: var(--primary-navy); 
+    color: #FFFFFF; 
+    border: none; 
+    border-radius: 10px; 
+    font-size: 15.5px; 
+    font-weight: 600; 
+    letter-spacing: 0.02em;
+    cursor: pointer; 
+    transition: background-color 0.2s ease, transform 0.1s ease; 
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.btn-primary:hover { 
+    background-color: var(--primary-hover); 
+}
+
+.btn-primary:active {
+    transform: scale(0.99);
+}
+
+.btn-primary:disabled { 
+    background-color: #94A3B8; 
+    cursor: not-allowed; 
+}
+
+/* Halaman Selesai */
+#access-section { display: block; }
+#quiz-section, #result-box { display: none; }
+
+#result-box { 
+    text-align: center; 
+    padding: 44px 28px; 
+    background: var(--sage-bg); 
+    border-radius: 14px; 
+    border: 1px solid #C8DDD3;
+}
+
+.check-icon {
+    width: 54px;
+    height: 54px;
+    background-color: var(--sage-success);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 20px auto;
+}
+
+#result-box h2 {
+    font-family: 'Cormorant Garamond', serif;
+    margin: 0 0 12px 0;
+    font-size: 28px;
+    color: var(--sage-success);
+}
+
+#result-box p {
+    margin: 0 auto;
+    font-size: 15px;
+    color: var(--text-body);
+    max-width: 500px;
+    line-height: 1.7;
+}
+
+/* Responsif untuk Layar Ponsel */
+@media (max-width: 600px) {
+    body {
+        padding: 16px 12px;
+    }
+    .container {
+        padding: 28px 20px;
+    }
+    h1 {
+        font-size: 26px;
+    }
+    .question {
+        padding: 20px 18px;
+    }
+    .question-text {
+        font-size: 15.5px;
+    }
+    #quiz-header-bar {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}
